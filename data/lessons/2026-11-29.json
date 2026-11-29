@@ -1,0 +1,224 @@
+{
+  "date": "2026-11-29",
+  "trackA": {
+    "stage1_rawInput": {
+      "title": "DUO Unit 40: Describe Family Health Habits",
+      "items": [
+        {
+          "it": "Oggi al nonno gli fa male la schiena.",
+          "en": "Today Grandpa's back hurts.",
+          "zh": "今天爷爷背疼。"
+        },
+        {
+          "it": "Il dottore gli dà una medicina e lui la prende.",
+          "en": "The doctor gives him medicine and he takes it.",
+          "zh": "医生给他药，他吃了。"
+        }
+      ],
+      "anchors": [
+        "Indirect object 'gli' (to him) vs. Direct object 'la' (it, feminine).",
+        "Reflexive daily habit: alzarsi (si alza) & riposarsi (si riposa)."
+      ]
+    },
+    "stage2_tprs": {
+      "step0_umbrella": {
+        "frame": "Gli fa male [X]",
+        "cue": "Visual: Grandpa holding his back; Audio: 'Ahi, la schiena!'"
+      },
+      "step1_hfChunks": [
+        {
+          "it": "gli fa male",
+          "en": "his ... hurts"
+        },
+        {
+          "it": "gli dà",
+          "en": "gives to him"
+        },
+        {
+          "it": "la prende",
+          "en": "takes it (f.)"
+        }
+      ],
+      "step2_singleSlot": {
+        "stem": "Oggi al nonno gli fa male",
+        "variables": [
+          "la schiena",
+          "la testa",
+          "la gola",
+          "lo stomaco"
+        ]
+      },
+      "step3_circling": [
+        {
+          "type": "Statement",
+          "q": "Al nonno gli fa male la schiena.",
+          "a": "Sì, gli fa male la schiena."
+        },
+        {
+          "type": "Yes/No",
+          "q": "Gli fa male la testa?",
+          "a": "No, non gli fa male la testa, gli fa male la schiena!"
+        },
+        {
+          "type": "Either/Or",
+          "q": "Il nonno prende un caffè o una medicina?",
+          "a": "Prende una medicina!"
+        },
+        {
+          "type": "Open Wh-",
+          "q": "Chi gli dà la medicina?",
+          "a": "Il dottore gli dà la medicina."
+        }
+      ],
+      "step4_scaffolding": {
+        "level1": "Il nonno sta male. Prende una medicina.",
+        "level2": "Oggi al nonno gli fa male la schiena, allora il dottore gli dà una medicina.",
+        "level3": "Anche se ogni mattina si alza presto, oggi al nonno gli fa male la schiena e il dottore gli dà una medicina che lui prende subito."
+      },
+      "step5_writeOutput": {
+        "prompt": "Summary Cloze: Il dottore ___ (to him) dà la medicina e il nonno ___ (it) prende."
+      }
+    },
+    "stage3_output": {
+      "aliveQA": {
+        "question": "Quando ti fa male la testa, che cosa prendi?"
+      },
+      "gentleFeedback": {
+        "thoughtSlice": "Notice how Italian keeps the object pronoun right in front of 'prendo' (S + O + V), rather than after the verb like English.",
+        "modelAnswer": "Quando mi fa male la testa, prendo un'aspirina e la prendo con acqua."
+      },
+      "personalStory": {
+        "prompt": "Write 2–3 sentences in 1st-person POV about how you keep healthy every morning."
+      }
+    }
+  },
+  "trackB": {
+    "stage1_rawInput": {
+      "title": "Chi comanda qui? (Who's the Boss?)",
+      "sourceUrl": "https://www.facebook.com/reel/1115904230899471",
+      "items": [
+        {
+          "it": "Chi comanda qui?",
+          "en": "Who's in charge here?"
+        },
+        {
+          "it": "Io naturalmente.",
+          "en": "Me, of course."
+        },
+        {
+          "it": "Tu sicuro sicurissimo sono io?",
+          "en": "Are you sure, absolutely sure, it's me?"
+        },
+        {
+          "it": "Il capo no papa comanda mamma",
+          "en": "The boss? No, Dad. Mom's in charge."
+        },
+        {
+          "it": "E io?",
+          "en": "And me?"
+        },
+        {
+          "it": "Tu dice sempre Sì amore.",
+          "en": "You always say 'Yes, love'."
+        },
+        {
+          "it": "Perche sono gentile.",
+          "en": "Because I'm kind."
+        },
+        {
+          "it": "Ma comanda lei no no qui comanda io.",
+          "en": "But *she's* in charge. No, no, here *I'm* in charge."
+        },
+        {
+          "it": "Non credo papà.",
+          "en": "I don't think so, Dad."
+        }
+      ],
+      "anchors": [
+        "**Dropped Subject Pronouns:** Italian frequently omits subject pronouns (like 'I,' 'you,' 'he/she') when the verb conjugation already indicates who the subject is, e.g., 'Sono gentile' means 'I am kind,' even without 'Io.'",
+        "**Interrogative `Chi`:** The word 'chi' (who) is used directly with a verb to form questions like 'Chi comanda?' (Who commands/is in charge?), without needing an auxiliary verb like 'is' in English ('Who *is* commanding?').",
+        "**Common Grammatical Deviations in Informal Speech:** The transcript shows instances where verb conjugations are not standard, particularly 'Tu dice' (instead of 'Tu dici' for 'you say') and 'comanda io' (instead of 'comando io' for 'I command'). These are common in informal speech or among learners, showing natural language use.",
+        "**Emphasis through Repetition:** Italian can repeat words, especially adjectives or adverbs, for strong emphasis, such as 'sicuro sicurissimo' (absolutely, absolutely sure / for sure, for sure).",
+        "**`Non` for Negation:** In Italian, the negative particle 'non' always precedes the verb to negate it, as seen in 'Non credo' (I don't believe/think).",
+        "**Direct Address:** Names or titles (like 'papà' or 'amore') are often used directly in speech, sometimes without a preceding comma in transcription, as in 'No, papà.'"
+      ]
+    },
+    "stage2_tprs": {
+      "step0_umbrella": {
+        "frame": "Chi comanda...?",
+        "cue": "Listen for who is in charge or who commands in the story."
+      },
+      "step1_hfChunks": [
+        {
+          "it": "Chi comanda qui?",
+          "en": "Who's in charge here?"
+        },
+        {
+          "it": "Io naturalmente.",
+          "en": "Me, of course."
+        },
+        {
+          "it": "Comanda mamma.",
+          "en": "Mom's in charge."
+        },
+        {
+          "it": "Tu dici sempre 'Sì, amore'.",
+          "en": "You always say 'Yes, love'."
+        },
+        {
+          "it": "Perché sono gentile.",
+          "en": "Because I'm kind."
+        },
+        {
+          "it": "Non credo, papà.",
+          "en": "I don't think so, Dad."
+        }
+      ],
+      "step2_singleSlot": {
+        "stem": "Chi comanda...?",
+        "variables": [
+          "qui?",
+          "a casa?",
+          "in questa famiglia?"
+        ]
+      },
+      "step3_circling": [
+        {
+          "type": "Statement",
+          "q": "Il papà dice che la mamma comanda.",
+          "a": "Sì, il papà dice che la mamma comanda."
+        },
+        {
+          "type": "Yes/No",
+          "q": "Comanda il papà, secondo la mamma?",
+          "a": "No, secondo la mamma, la mamma comanda, non il papà."
+        },
+        {
+          "type": "Open Wh-",
+          "q": "Chi dice 'non credo, papà'?",
+          "a": "La bambina/il bambino dice 'non credo, papà'."
+        }
+      ],
+      "step4_scaffolding": {
+        "level1": "Fill in the blanks: 'Chi _____ qui? Io _____.'",
+        "level2": "Retell the story using these words: 'comanda', 'papà', 'mamma', 'dice', 'credo'.",
+        "level3": "Retell the entire dialogue in your own words."
+      },
+      "step5_writeOutput": {
+        "prompt": "Who do you think *really* commands in this family, based on the dialogue? Write a short paragraph explaining your opinion."
+      }
+    },
+    "stage3_output": {
+      "aliveQA": {
+        "question": "In your opinion, who is the real boss in your family, and why?"
+      },
+      "gentleFeedback": {
+        "thoughtSlice": "I noticed you might have said 'Tu dice' instead of 'Tu dici'. Remember that 'dice' is for 'lui/lei' (he/she), but for 'tu' (you) we use 'dici'.",
+        "modelAnswer": "Sì, 'Tu dici sempre sì amore' è la forma corretta. Continua così!"
+      },
+      "personalStory": {
+        "prompt": "Tell me about a time you tried to be the boss, or someone else tried to be the boss, and what happened."
+      }
+    }
+  }
+}
