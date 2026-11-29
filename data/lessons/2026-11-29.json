@@ -94,130 +94,138 @@
   },
   "trackB": {
     "stage1_rawInput": {
-      "title": "Chi comanda qui? (Who's the Boss?)",
-      "sourceUrl": "https://www.facebook.com/reel/1115904230899471",
+      "title": "Come si chiama? (家具与物品快问快答)",
+      "sourceUrl": "https://www.facebook.com/reel/2429479367584311",
       "items": [
         {
-          "it": "Chi comanda qui?",
-          "en": "Who's in charge here?"
+          "it": "Come si chiama?",
+          "en": "What is it called?"
         },
         {
-          "it": "Io naturalmente.",
-          "en": "Me, of course."
+          "it": "Lo specchio.",
+          "en": "The mirror."
         },
         {
-          "it": "Tu sicuro sicurissimo sono io?",
-          "en": "Are you sure, absolutely sure, it's me?"
+          "it": "Come si chiama?",
+          "en": "What is it called?"
         },
         {
-          "it": "Il capo no papa comanda mamma",
-          "en": "The boss? No, Dad. Mom's in charge."
+          "it": "Il letto.",
+          "en": "The bed."
         },
         {
-          "it": "E io?",
-          "en": "And me?"
+          "it": "Come si chiama?",
+          "en": "What is it called?"
         },
         {
-          "it": "Tu dice sempre Sì amore.",
-          "en": "You always say 'Yes, love'."
+          "it": "La sedia.",
+          "en": "The chair."
         },
         {
-          "it": "Perche sono gentile.",
-          "en": "Because I'm kind."
+          "it": "Come si chiama?",
+          "en": "What is it called?"
         },
         {
-          "it": "Ma comanda lei no no qui comanda io.",
-          "en": "But *she's* in charge. No, no, here *I'm* in charge."
+          "it": "La porta.",
+          "en": "The door."
         },
         {
-          "it": "Non credo papà.",
-          "en": "I don't think so, Dad."
+          "it": "Come si chiama?",
+          "en": "What is it called?"
+        },
+        {
+          "it": "La finestra.",
+          "en": "The window."
         }
       ],
       "anchors": [
-        "**Dropped Subject Pronouns:** Italian frequently omits subject pronouns (like 'I,' 'you,' 'he/she') when the verb conjugation already indicates who the subject is, e.g., 'Sono gentile' means 'I am kind,' even without 'Io.'",
-        "**Interrogative `Chi`:** The word 'chi' (who) is used directly with a verb to form questions like 'Chi comanda?' (Who commands/is in charge?), without needing an auxiliary verb like 'is' in English ('Who *is* commanding?').",
-        "**Common Grammatical Deviations in Informal Speech:** The transcript shows instances where verb conjugations are not standard, particularly 'Tu dice' (instead of 'Tu dici' for 'you say') and 'comanda io' (instead of 'comando io' for 'I command'). These are common in informal speech or among learners, showing natural language use.",
-        "**Emphasis through Repetition:** Italian can repeat words, especially adjectives or adverbs, for strong emphasis, such as 'sicuro sicurissimo' (absolutely, absolutely sure / for sure, for sure).",
-        "**`Non` for Negation:** In Italian, the negative particle 'non' always precedes the verb to negate it, as seen in 'Non credo' (I don't believe/think).",
-        "**Direct Address:** Names or titles (like 'papà' or 'amore') are often used directly in speech, sometimes without a preceding comma in transcription, as in 'No, papà.'"
+        "**'Come si chiama?' (What is it called?):** Literally 'How does it call itself?' (reflexive verb 'chiamarsi'). Used both for asking a person's name and for identifying everyday objects.",
+        "**Article 'Lo' before 's + consonant' ('Lo specchio'):** Masculine singular nouns starting with 's' + another consonant (like 'sp-' in 'specchio', 'st-' in 'studente') take 'lo' instead of 'il'.",
+        "**Articles Kept in Short Answers:** Unlike English ('Mirror.'), Italian naturally keeps the definite article ('il', 'lo', 'la') attached even in one-word answers: 'Il letto', 'La sedia', 'La porta', 'La finestra'."
       ]
     },
     "stage2_tprs": {
       "step0_umbrella": {
-        "frame": "Chi comanda...?",
-        "cue": "Listen for who is in charge or who commands in the story."
+        "frame": "Come si chiama? — [Il / Lo / La + oggetto]",
+        "cue": "Point to objects around the room and test your automatic recall of gender + definite article (il / lo / la)."
       },
       "step1_hfChunks": [
         {
-          "it": "Chi comanda qui?",
-          "en": "Who's in charge here?"
+          "it": "Come si chiama?",
+          "en": "What is it called?"
         },
         {
-          "it": "Io naturalmente.",
-          "en": "Me, of course."
+          "it": "Lo specchio",
+          "en": "The mirror (m. - lo)"
         },
         {
-          "it": "Comanda mamma.",
-          "en": "Mom's in charge."
+          "it": "Il letto",
+          "en": "The bed (m. - il)"
         },
         {
-          "it": "Tu dici sempre 'Sì, amore'.",
-          "en": "You always say 'Yes, love'."
+          "it": "La sedia",
+          "en": "The chair (f. - la)"
         },
         {
-          "it": "Perché sono gentile.",
-          "en": "Because I'm kind."
+          "it": "La porta",
+          "en": "The door (f. - la)"
         },
         {
-          "it": "Non credo, papà.",
-          "en": "I don't think so, Dad."
+          "it": "La finestra",
+          "en": "The window (f. - la)"
         }
       ],
       "step2_singleSlot": {
-        "stem": "Chi comanda...?",
+        "stem": "Nella mia camera c'è",
         "variables": [
-          "qui?",
-          "a casa?",
-          "in questa famiglia?"
+          "lo specchio.",
+          "il letto.",
+          "la sedia.",
+          "la porta.",
+          "la finestra."
         ]
       },
       "step3_circling": [
         {
           "type": "Statement",
-          "q": "Il papà dice che la mamma comanda.",
-          "a": "Sì, il papà dice che la mamma comanda."
+          "q": "Questo oggetto si chiama lo specchio, vero?",
+          "a": "Sì, si chiama lo specchio!"
         },
         {
           "type": "Yes/No",
-          "q": "Comanda il papà, secondo la mamma?",
-          "a": "No, secondo la mamma, la mamma comanda, non il papà."
+          "q": "Si chiama il letto o la sedia?",
+          "a": "Non è il letto, si chiama la sedia!"
+        },
+        {
+          "type": "Either/Or",
+          "q": "Apri la porta o la finestra?",
+          "a": "Apro la finestra!"
         },
         {
           "type": "Open Wh-",
-          "q": "Chi dice 'non credo, papà'?",
-          "a": "La bambina/il bambino dice 'non credo, papà'."
+          "q": "Come si chiama l'oggetto dove dormi?",
+          "a": "Si chiama il letto!"
         }
       ],
       "step4_scaffolding": {
-        "level1": "Fill in the blanks: 'Chi _____ qui? Io _____.'",
-        "level2": "Retell the story using these words: 'comanda', 'papà', 'mamma', 'dice', 'credo'.",
-        "level3": "Retell the entire dialogue in your own words."
+        "level1": "Nella stanza c'è un letto e una sedia.",
+        "level2": "Nella mia camera ci sono il letto, la sedia e un grande specchio vicino alla finestra.",
+        "level3": "Ogni mattina apro la finestra, guardo nello specchio, rifaccio il letto ed esco dalla porta."
       },
       "step5_writeOutput": {
-        "prompt": "Who do you think *really* commands in this family, based on the dialogue? Write a short paragraph explaining your opinion."
+        "prompt": "Guarda intorno a te nella stanza e scrivi 3 frasi usando 'Come si chiama?' e gli articoli giusti (il, lo, la) per descrivere 3 oggetti che vedi."
       }
     },
     "stage3_output": {
       "aliveQA": {
-        "question": "In your opinion, who is the real boss in your family, and why?"
+        "question": "Nella tua stanza preferita in casa, qual è l'oggetto più grande: il letto, lo specchio, o la finestra?"
       },
       "gentleFeedback": {
-        "thoughtSlice": "I noticed you might have said 'Tu dice' instead of 'Tu dici'. Remember that 'dice' is for 'lui/lei' (he/she), but for 'tu' (you) we use 'dici'.",
-        "modelAnswer": "Sì, 'Tu dici sempre sì amore' è la forma corretta. Continua così!"
+        "thoughtSlice": "Pay special attention to 'lo specchio'—because 'specchio' starts with 'sp-', Italian uses 'lo' (and 'uno specchio' with the indefinite article) instead of 'il' or 'un'.",
+        "modelAnswer": "Nella mia stanza la finestra è molto grande, e vicino alla porta c'è uno specchio."
       },
       "personalStory": {
-        "prompt": "Tell me about a time you tried to be the boss, or someone else tried to be the boss, and what happened."
+        "prompt": "Descrivi in 3-4 frasi una stanza della tua casa (o una camera d'albergo in Sicilia!) usando almeno quattro parole di oggi: lo specchio, il letto, la sedia, la porta, la finestra."
       }
     }
   }
