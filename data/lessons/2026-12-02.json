@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-02",
+  "trackA": {
+    "stage1_rawInput": {
+      "title": "Il Mio Giardino di Mattina — Clip 1: Morning Establishing Shot",
+      "items": [
+        {
+          "it": "Ecco il mio giardino di mattina.",
+          "en": "Here is my backyard in the morning.",
+          "zh": "这是我早晨的后院。"
+        },
+        {
+          "it": "Guardo fuori: vedo gli alberi, le bacche rosse e gli uccelli che cercano da mangiare.",
+          "en": "I look outside: I see the trees, the red berries, and the birds looking for food.",
+          "zh": "我向窗外看：我看到树木、红浆果，还有正在找食物的鸟儿。"
+        }
+      ],
+      "anchors": [
+        "Umbrella Verbs (1st Person 'Io'): guardo (I look), vedo (I see), trovo (I find).",
+        "Gender & Plural Articles: il giardino (m. sg.), gli alberi / gli uccelli (m. pl. before vowel), le bacche rosse (f. pl.).",
+        "Relative Connector 'che' ('that / who'): 'gli uccelli che cercano...' = 'the birds that are looking for...' (never dropped in Italian)."
+      ]
+    },
+    "stage2_tprs": {
+      "step0_umbrella": {
+        "frame": "Guardo fuori e vedo [X]",
+        "cue": "Visual: Clip 1 morning backyard establishing shot; Audio: 'Ecco il mio giardino di mattina. Guardo fuori...'"
+      },
+      "step1_hfChunks": [
+        {
+          "it": "di mattina",
+          "en": "in the morning"
+        },
+        {
+          "it": "guardo fuori",
+          "en": "I look outside"
+        },
+        {
+          "it": "vedo gli uccelli",
+          "en": "I see the birds"
+        },
+        {
+          "it": "cercano da mangiare",
+          "en": "they look for food"
+        }
+      ],
+      "step2_singleSlot": {
+        "stem": "Guardo fuori e vedo",
+        "variables": [
+          "gli alberi",
+          "le bacche rosse",
+          "gli uccelli",
+          "il tordo beffeggiatore"
+        ]
+      },
+      "step3_circling": [
+        {
+          "type": "Statement",
+          "q": "Guardo fuori di mattina.",
+          "a": "Sì, guardo fuori di mattina."
+        },
+        {
+          "type": "Yes/No",
+          "q": "Vedo un gatto nel giardino?",
+          "a": "No, non vedo un gatto, vedo gli uccelli!"
+        },
+        {
+          "type": "Either/Or",
+          "q": "Gli uccelli cercano da mangiare o dormono?",
+          "a": "Cercano da mangiare!"
+        },
+        {
+          "type": "Open Wh-",
+          "q": "Che cosa vedo nel giardino di mattina?",
+          "a": "Vedo gli alberi, le bacche rosse e gli uccelli."
+        }
+      ],
+      "step4_scaffolding": {
+        "level1": "Ecco il mio giardino. Vedo gli uccelli.",
+        "level2": "Ecco il mio giardino di mattina. Guardo fuori e vedo gli alberi e gli uccelli.",
+        "level3": "Ecco il mio giardino di mattina. Guardo fuori: vedo gli alberi, le bacche rosse e gli uccelli che cercano da mangiare."
+      },
+      "step5_writeOutput": {
+        "prompt": "3rd-Person POV Shift (Io -> Jen): Ecco il suo giardino di mattina. Jen ___ (looks) fuori: ___ (sees) gli alberi e gli uccelli che ___ (look for) da mangiare."
+      }
+    },
+    "stage3_output": {
+      "aliveQA": {
+        "question": "Quando guardi fuori di mattina, che cosa vedi nel tuo giardino?"
+      },
+      "gentleFeedback": {
+        "thoughtSlice": "Notice how 'gli' is used before plural masculine nouns starting with a vowel ('gli alberi', 'gli uccelli'), while 'le' stays 'le' for all plural feminine nouns ('le bacche').",
+        "modelAnswer": "Quando guardo fuori di mattina, vedo gli alberi, le bacche rosse e gli uccelli che cercano da mangiare."
+      },
+      "personalStory": {
+        "prompt": "Write 2–3 sentences in 1st-person POV describing what you see and do in your yard every morning."
+      }
+    }
+  },
+  "trackB": {
+    "stage1_rawInput": {
+      "title": "Clips 2 & 3 (3-Question Loop): Il Tordo Beffeggiatore e le Bacche Rosse",
+      "sourceUrl": "https://jenhy2007.github.io/wings-through-the-lens/",
+      "items": [
+        {
+          "it": "Che cosa vedi? Vedo un tordo beffeggiatore sulla ringhiera verde.",
+          "en": "What do you see? I see a Northern Mockingbird on the green railing."
+        },
+        {
+          "it": "Che cos'è? È un tordo beffeggiatore: ha le macchie bianche sulle ali e la coda lunga.",
+          "en": "What is it? It is a Northern Mockingbird: it has white spots on its wings and a long tail."
+        },
+        {
+          "it": "Che cosa fa? Sta sulla ringhiera, guarda il giardino, canta e imita gli altri uccelli!",
+          "en": "What is it doing? It stays on the railing, looks at the yard, sings, and imitates the other birds!"
+        },
+        {
+          "it": "Poi un uccellino trova le bacche rosse, mangia le bacche e vola via.",
+          "en": "Then a little bird finds the red berries, eats the berries, and flies away."
+        }
+      ],
+      "anchors": [
+        "3-Question Loop Routine (10-Second Ambient Clips): Pass 1 'Che cosa vedi?' (Noun) -> Pass 2 'Che cos'è?' (ID/Traits) -> Pass 3 'Che cosa fa?' (Verb Swap).",
+        "3rd-Person Singular Verbs (-are / -ere): sta (stays), guarda (looks), canta (sings), imita (imitates), trova (finds), mangia (eats), vola via (flies away).",
+        "Preposition + Article Contraction: su + la = sulla ('sulla ringhiera' = 'on the railing'); su + le = sulle ('sulle ali' = 'on the wings')."
+      ]
+    },
+    "stage2_tprs": {
+      "step0_umbrella": {
+        "frame": "Che cosa fa? [Verb]...",
+        "cue": "Loop Clip 2 (Mockingbird) & Clip 3 (Red Berries) on ambient audio: Pass 1 What do you see? -> Pass 2 What is it? -> Pass 3 Swap action verbs."
+      },
+      "step1_hfChunks": [
+        {
+          "it": "Che cosa vedi?",
+          "en": "What do you see?"
+        },
+        {
+          "it": "Che cos'è?",
+          "en": "What is it?"
+        },
+        {
+          "it": "Che cosa fa?",
+          "en": "What is it doing?"
+        },
+        {
+          "it": "ha le macchie bianche",
+          "en": "it has white spots"
+        },
+        {
+          "it": "trova e mangia",
+          "en": "finds and eats"
+        },
+        {
+          "it": "vola via",
+          "en": "flies away"
+        }
+      ],
+      "step2_singleSlot": {
+        "stem": "Il tordo beffeggiatore",
+        "variables": [
+          "sta sulla ringhiera",
+          "guarda il giardino",
+          "canta di mattina",
+          "imita gli altri uccelli"
+        ]
+      },
+      "step3_circling": [
+        {
+          "type": "Statement",
+          "q": "Il tordo beffeggiatore sta sulla ringhiera verde.",
+          "a": "Sì, sta sulla ringhiera verde."
+        },
+        {
+          "type": "Yes/No",
+          "q": "Ha le macchie bianche sulle ali?",
+          "a": "Sì, ha le macchie bianche sulle ali!"
+        },
+        {
+          "type": "Either/Or",
+          "q": "L'uccellino trova le bacche rosse o trova una pizza?",
+          "a": "Trova le bacche rosse!"
+        },
+        {
+          "type": "Open Wh-",
+          "q": "Che cosa fa il tordo beffeggiatore sulla ringhiera?",
+          "a": "Guarda il giardino, canta e imita gli altri uccelli!"
+        }
+      ],
+      "step4_scaffolding": {
+        "level1": "Vedo un uccello. È un tordo beffeggiatore. Canta.",
+        "level2": "Vedo un tordo beffeggiatore sulla ringhiera verde. Ha le macchie bianche sulle ali e imita gli altri uccelli.",
+        "level3": "Nel giardino davanti vedo un tordo beffeggiatore sulla ringhiera verde: ha le macchie bianche sulle ali, guarda il giardino e imita gli altri uccelli, mentre un altro uccellino trova le bacche rosse, le mangia e poi vola via."
+      },
+      "step5_writeOutput": {
+        "prompt": "3-Question Loop Check: Answer aloud while looping Clip 2: 1) Che cosa vedi? 2) Che cos'è? 3) Che cosa fa?"
+      }
+    },
+    "stage3_output": {
+      "aliveQA": {
+        "question": "Quale uccello vedi più spesso nel tuo giardino e che cosa fa?"
+      },
+      "gentleFeedback": {
+        "thoughtSlice": "Use the 10-second loop to swap just one verb at a time ('sta' -> 'guarda' -> 'canta' -> 'imita') without pausing the video.",
+        "modelAnswer": "Vedo un tordo beffeggiatore sulla ringhiera. Ha le macchie bianche sulle ali e imita gli altri uccelli!"
+      },
+      "personalStory": {
+        "prompt": "Write 2–3 sentences describing the Northern Mockingbird in your front yard and the bird eating red berries."
+      }
+    }
+  }
+}
