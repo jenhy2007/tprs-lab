@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TPRS-Lab · Interactive Classroom</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --primary: #146c53;
+      --primary-light: #e6f3ef;
+      --text: #1c2421;
+      --muted: #5c6b66;
+      --border: #dce4e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .loader-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .file-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-btn:hover { background: #d5ebe4; }
+    input[type="file"] { display: none; }
+
+    /* Two-column desktop classroom */
+    .classroom {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .classroom { grid-template-columns: 1fr; }
+    }
+
+    /* Left: 9:16 Vertical Monitor */
+    .monitor-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      position: sticky;
+      top: 16px;
+    }
+    .monitor-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #111816;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .live-caption {
+      position: absolute;
+      bottom: 44px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 22, 20, 0.82);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      pointer-events: none;
+      min-height: 24px;
+    }
+    .monitor-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-sm {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--primary-light); border-color: var(--primary); }
+    .btn-sm.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Right: AI Teacher 3-Stage Panel */
+    .teacher-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .structures-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip span { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+
+    .stage-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #fcfefd;
+    }
+    .badge {
+      display: inline-block;
+      background: #e2ece8;
+      color: #1c3b32;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .q-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+    .speak-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .speak-btn:hover { opacity: 0.9; }
+    .answer-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .answer-box.visible { display: block; }
+    .a-it { color: var(--primary); font-weight: 700; font-size: 1.05rem; }
+    .a-zh { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .reveal-btn {
+      margin-top: 10px;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .reveal-btn:hover { color: var(--text); border-color: var(--text); }
+
+    .detail-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .detail-option:hover { border-color: var(--primary); background: var(--primary-light); }
+    .detail-result {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>TPRS-Lab · Classe Interattiva (IT)</h1>
+  <div class="loader-bar">
+    <label class="file-btn">
+      📄 Load Episode .JSON
+      <input type="file" id="jsonInput" accept=".json" />
+    </label>
+    <label class="file-btn">
+      🎬 Load 45s Video .MP4
+      <input type="file" id="videoInput" accept="video/mp4,video/*" />
+    </label>
+  </div>
+</header>
+
+<main class="classroom">
+  <!-- Left Column: 9:16 Vertical Monitor -->
+  <section class="monitor-card">
+    <div class="monitor-header">
+      <span>9:16 Vertical Monitor</span>
+      <span id="timeBadge">00:00 / 00:45</span>
+    </div>
+    <div class="video-frame">
+      <video id="episodeVideo" controls playsinline></video>
+      <div class="live-caption" id="liveCaption" style="display:none;"></div>
+    </div>
+    <div class="monitor-controls">
+      <button class="btn-sm" onclick="jumpTo(0)">⏮ Intro (00:00)</button>
+      <button class="btn-sm" onclick="jumpTo(15)">▶ Story (00:15)</button>
+      <button class="btn-sm" id="loopBtn" onclick="toggleLoop()">🔁 Loop 30s</button>
+    </div>
+  </section>
+
+  <!-- Right Column: AI Teacher 3-Stage Classroom -->
+  <section class="teacher-panel">
+    <h2 id="episodeTitle" style="margin-top:0;">Storia TPRS</h2>
+    <div class="structures-strip" id="structuresStrip"></div>
+
+    <div class="stage-tabs">
+      <button class="tab active" onclick="switchStage('circling', this)">1. Circling (环绕问答)</button>
+      <button class="tab" onclick="switchStage('details', this)">2. Adding Details (细节共创)</button>
+      <button class="tab" onclick="switchStage('pqa', this)">3. PQA (个人化问答)</button>
+    </div>
+
+    <div id="stageContent"></div>
+  </section>
+</main>
+
+<script>
+  // Built-in Episode 01 data so it works immediately on first open
+  let episodeData = {
+    "title": { "italian": "Il picchio lanuginoso fa colazione", "chinese": "绒啄木鸟吃早餐" },
+    "targetStructures": [
+      { "italian": "sta mangiando", "chinese": "正在吃" },
+      { "italian": "tutto solo", "chinese": "独自一人" },
+      { "italian": "molto contento", "chinese": "非常开心" },
+      { "italian": "fa colazione", "chinese": "吃早餐" }
+    ],
+    "introSubtitles": [
+      { "startSec": 0.5, "endSec": 3.5, "italian": "Ciao! Io sono Jen." },
+      { "startSec": 3.6, "endSec": 7.5, "italian": "Benvenuti nel nostro laboratorio di italiano!" },
+      { "startSec": 7.6, "endSec": 11.5, "italian": "Oggi raccontiamo una storia in TPRS italiano." },
+      { "startSec": 11.6, "endSec": 13.8, "italian": "Buon divertimento!" }
+    ],
+    "segments": [
+      { "startSec": 15, "endSec": 16.949, "italian": "È un uccello." },
+      { "startSec": 17.349, "endSec": 18.829, "italian": "È un picchio." },
+      { "startSec": 19.229, "endSec": 21.742, "italian": "È un picchio lanuginoso." },
+      { "startSec": 22.142, "endSec": 23.843, "italian": "Sta mangiando." },
+      { "startSec": 24.243, "endSec": 27.117, "italian": "Sta mangiando tutto solo." },
+      { "startSec": 27.517, "endSec": 29.451, "italian": "È molto contento." },
+      { "startSec": 29.851, "endSec": 31.431, "italian": "Fa colazione." },
+      { "startSec": 31.831, "endSec": 33.721, "italian": "Buona mattina anche a te!" }
+    ],
+    "circling": [
+      { "type": "Sì", "q_it": "È un picchio lanuginoso?", "a_it": "Sì, è un picchio lanuginoso.", "zh": "这是一只绒啄木鸟吗？是的，它是一只绒啄木鸟。" },
+      { "type": "O / O", "q_it": "Il picchio sta mangiando o sta dormendo?", "a_it": "Il picchio sta mangiando.", "zh": "啄木鸟正在吃东西还是正在睡觉？它正在吃东西。" },
+      { "type": "No", "q_it": "Il picchio sta mangiando con molti amici?", "a_it": "No, sta mangiando tutto solo.", "zh": "啄木鸟正在和很多朋友一起吃东西吗？不，它正在独自一人吃东西。" },
+      { "type": "Wh- (Che cosa?)", "q_it": "Che cosa fa il picchio la mattina?", "a_it": "Fa colazione.", "zh": "啄木鸟早上做什么？它吃早餐。" },
+      { "type": "Wh- (Chi?)", "q_it": "Chi è molto contento?", "a_it": "Il picchio lanuginoso è molto contento.", "zh": "谁非常开心？绒啄木鸟非常开心。" }
+    ],
+    "adding_details": {
+      "prompt_it": "Che cosa mangia il picchio per colazione?",
+      "options": [
+        { "label_it": "dei piccoli semi", "result_it": "Il picchio lanuginoso fa colazione con dei piccoli semi tutto solo." },
+        { "label_it": "una mela fresca", "result_it": "Il picchio è molto contento perché sta mangiando una mela fresca." },
+        { "label_it": "una pizza gigante con il caffè", "result_it": "Il picchio lanuginoso fa colazione e mangia una pizza gigante con il caffè!" }
+      ]
+    },
+    "pqa": [
+      { "q_it": "A che ora fai colazione di solito e che cosa mangi?", "starter_it": "Di solito faccio colazione alle ... e mangio..." },
+      { "q_it": "Preferisci mangiare tutto solo o con la tua famiglia e i tuoi amici?", "starter_it": "Io preferisco mangiare... perché..." }
+    ]
+  };
+
+  let currentStage = 'circling';
+  let loopStory = false;
+  const video = document.getElementById('episodeVideo');
+  const captionEl = document.getElementById('liveCaption');
+
+  function speakIT(text) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }
+
+  function jumpTo(sec) {
+    video.currentTime = sec;
+    video.play();
+  }
+
+  function toggleLoop() {
+    loopStory = !loopStory;
+    document.getElementById('loopBtn').classList.toggle('active', loopStory);
+  }
+
+  video.addEventListener('timeupdate', () => {
+    const t = video.currentTime;
+    document.getElementById('timeBadge').textContent =
+      `00:${String(Math.floor(t)).padStart(2,'0')} / 00:45`;
+    if (loopStory && t >= 44.8) {
+      video.currentTime = 15;
+    }
+    const allCues = [...(episodeData.introSubtitles || []), ...(episodeData.segments || [])];
+    const active = allCues.find(c => t >= c.startSec && t <= c.endSec);
+    if (active) {
+      captionEl.textContent = active.italian;
+      captionEl.style.display = 'block';
+    } else {
+      captionEl.style.display = 'none';
+    }
+  });
+
+  function renderHeader() {
+    document.getElementById('episodeTitle').textContent =
+      `${episodeData.title?.italian || 'Storia TPRS'} — ${episodeData.title?.chinese || ''}`;
+    const strip = document.getElementById('structuresStrip');
+    strip.innerHTML = (episodeData.targetStructures || []).map(s =>
+      `<div class="chip" onclick="speakIT('${s.italian.replace(/'/g, "\\'")}')">🔊 ${s.italian} <span>(${s.chinese})</span></div>`
+    ).join('');
+  }
+
+  function switchStage(stage, btn) {
+    currentStage = stage;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderStage();
+  }
+
+  function renderStage() {
+    const box = document.getElementById('stageContent');
+    if (currentStage === 'circling') {
+      box.innerHTML = (episodeData.circling || []).map((item, i) => `
+        <div class="q-card">
+          <div class="badge">${item.type}</div>
+          <div class="q-row">
+            <span>${i + 1}. ${item.q_it}</span>
+            <button class="speak-btn" onclick="speakIT('${item.q_it.replace(/'/g, "\\'")}')">🔊 Ask</button>
+          </div>
+          <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('visible')">Show Model Answer / 显示参考回答</button>
+          <div class="answer-box">
+            <div class="a-it">✅ ${item.a_it} <button class="reveal-btn" style="margin-left:8px;" onclick="speakIT('${item.a_it.replace(/'/g, "\\'")}')">🔊</button></div>
+            <div class="a-zh">${item.zh || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    } else if (currentStage === 'details') {
+      const d = episodeData.adding_details;
+      box.innerHTML = `
+        <div class="q-card">
+          <div class="badge">Co-Create Detail</div>
+          <div class="q-row">
+            <span>${d.prompt_it}</span>
+            <button class="speak-btn" onclick="speakIT('${d.prompt_it.replace(/'/g, "\\'")}')">🔊 Ask</button>
+          </div>
+          ${(d.options || []).map(opt => `
+            <button class="detail-option" onclick="selectDetail('${opt.result_it.replace(/'/g, "\\'")}')">
+              👉 ${opt.label_it}
+            </button>
+          `).join('')}
+          <div class="detail-result" id="detailResult"></div>
+        </div>
+      `;
+    } else if (currentStage === 'pqa') {
+      box.innerHTML = (episodeData.pqa || []).map((item, i) => `
+        <div class="q-card">
+          <div class="badge">PQA · About You</div>
+          <div class="q-row">
+            <span>${i + 1}. ${item.q_it}</span>
+            <button class="speak-btn" onclick="speakIT('${item.q_it.replace(/'/g, "\\'")}')">🔊 Ask</button>
+          </div>
+          <div class="a-zh" style="margin-top:10px;">💬 <strong>Sentence Starter:</strong> ${item.starter_it}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function selectDetail(sentence) {
+    const res = document.getElementById('detailResult');
+    res.textContent = `✨ ${sentence}`;
+    res.style.display = 'block';
+    speakIT(sentence);
+  }
+
+  document.getElementById('jsonInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      episodeData = JSON.parse(reader.result);
+      renderHeader();
+      renderStage();
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('videoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    video.src = URL.createObjectURL(file);
+  });
+
+  renderHeader();
+  renderStage();
+</script>
+</body>
+</html>
