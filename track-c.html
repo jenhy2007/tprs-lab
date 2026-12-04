@@ -12,6 +12,7 @@
       --primary-light: #eff6ff;
       --accent: #0f766e;
       --accent-light: #f0fdfa;
+      --green: #059669;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -65,6 +66,25 @@
       align-items: center;
       gap: 0.5rem;
     }
+    .saved-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      background: #f1f5f9;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    .saved-bar select {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.9rem;
+      background: #fff;
+    }
     .input-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -98,6 +118,7 @@
       flex-wrap: wrap;
       gap: 0.6rem;
       margin-top: 0.85rem;
+      align-items: center;
     }
     button {
       cursor: pointer;
@@ -110,8 +131,17 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #1e40af; }
+    .btn-save { background: var(--green); color: #fff; }
+    .btn-save:hover { background: #047857; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
     .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 0.5rem 0.8rem; font-size: 0.82rem; }
+    .btn-danger:hover { background: #fecaca; }
+    .save-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green);
+    }
 
     /* Workspace Layout */
     .studio-grid {
@@ -270,10 +300,19 @@
   <!-- 1. Add Input (输入语料) -->
   <section class="card">
     <h2>1. Add Input (输入语料) — Video Link + Episode JSON</h2>
+
+    <!-- Saved Library Bar -->
+    <div class="saved-bar">
+      <strong style="font-size:0.88rem;">📚 Saved Stories:</strong>
+      <select id="savedStoriesSelect" aria-label="Saved Video Stories"></select>
+      <button type="button" class="btn-secondary" id="loadSavedBtn" style="padding:0.45rem 0.85rem; font-size:0.84rem;">Open</button>
+      <button type="button" class="btn-danger" id="deleteSavedBtn">Delete</button>
+    </div>
+
     <div class="input-grid">
       <div>
         <label for="videoUrlInput">Video Link (YouTube / Shorts URL)</label>
-        <input type="text" id="videoUrlInput" placeholder="Paste link each time, e.g. https://youtu.be/... or https://youtube.com/shorts/..." />
+        <input type="text" id="videoUrlInput" placeholder="Paste link, e.g. https://youtu.be/... or https://youtube.com/shorts/..." />
         <label for="localVideoInput" style="margin-top:0.75rem;">Or Pick Local MP4 (Zero Upload)</label>
         <input type="file" id="localVideoInput" accept="video/mp4,video/*" />
       </div>
@@ -284,9 +323,13 @@
         <textarea id="jsonTextInput" placeholder="Paste tprs-lab-episode/v1 JSON here..."></textarea>
       </div>
     </div>
+
     <div class="btn-row">
       <button type="button" class="btn-primary" id="loadLessonBtn">Load Video &amp; Asking Story</button>
-      <button type="button" class="btn-secondary" id="clearLinkBtn">Clear Video Link for Next Video</button>
+      <button type="button" class="btn-save" id="saveLessonBtn">💾 Save This Lesson</button>
+      <button type="button" class="btn-secondary" id="downloadJsonBtn">⬇️ Download JSON Backup</button>
+      <button type="button" class="btn-secondary" id="clearLinkBtn">Clear for New Video</button>
+      <span class="save-status" id="saveStatus"></span>
     </div>
   </section>
 
@@ -329,8 +372,11 @@
 </main>
 
 <script>
+  const STORAGE_KEY = "tprs_lab_track_c_lessons_v1";
+
   const SAMPLE_EPISODE = {
     "schema": "tprs-lab-episode/v1",
+    "videoUrl": "https://www.youtube.com/shorts/l-iOwY1E0LI",
     "title": { "italian": "Storia TPRS: Il Picchio Lanuginoso", "english": "Downy Woodpecker Micro-Story", "chinese": "绒啄木鸟微故事" },
     "targetStructures": [
       { "italian": "sta mangiando", "english": "is eating", "chinese": "正在吃" },
@@ -375,6 +421,41 @@
     ]
   };
 
+  function getSavedLessons() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) && list.length ? list : [SAMPLE_EPISODE];
+    } catch (e) {
+      return [SAMPLE_EPISODE];
+    }
+  }
+
+  function setSavedLessons(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    refreshSavedDropdown();
+  }
+
+  function refreshSavedDropdown(selectedTitleIt = null) {
+    const select = document.getElementById("savedStoriesSelect");
+    const list = getSavedLessons();
+    select.innerHTML = list.map((item, idx) => {
+      const t = item.title || {};
+      const label = `${t.italian || "Untitled Story"}${t.chinese ? " — " + t.chinese : ""}`;
+      return `<option value="${idx}">${label}</option>`;
+    }).join("");
+    if (selectedTitleIt) {
+      const foundIdx = list.findIndex(x => (x.title && x.title.italian) === selectedTitleIt);
+      if (foundIdx >= 0) select.value = String(foundIdx);
+    }
+  }
+
+  function flashStatus(msg) {
+    const el = document.getElementById("saveStatus");
+    el.textContent = msg;
+    setTimeout(() => { el.textContent = ""; }, 3500);
+  }
+
   function extractYouTubeId(rawUrl) {
     if (!rawUrl) return null;
     try {
@@ -415,7 +496,7 @@
       return;
     }
 
-    container.innerHTML = `<div style="color:#fca5a5;">Could not recognize this link:<br><code>${urlVal || "(empty)"}</code><br><br>Please paste a full YouTube or Shorts URL, or select a local MP4 file.</div>`;
+    container.innerHTML = `<div style="color:#fca5a5;">Paste a valid YouTube/Shorts link or select a local MP4 file above.</div>`;
   }
 
   function renderEpisode(data) {
@@ -495,6 +576,15 @@
     `).join("");
   }
 
+  function loadEpisodeObject(ep) {
+    if (ep.videoUrl) {
+      document.getElementById("videoUrlInput").value = ep.videoUrl;
+    }
+    document.getElementById("jsonTextInput").value = JSON.stringify(ep, null, 2);
+    renderEpisode(ep);
+    renderVideo(0);
+  }
+
   document.getElementById("jsonFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -516,15 +606,81 @@
     }
   });
 
+  document.getElementById("saveLessonBtn").addEventListener("click", () => {
+    try {
+      const raw = document.getElementById("jsonTextInput").value.trim();
+      const parsed = raw ? JSON.parse(raw) : { ...SAMPLE_EPISODE };
+      const urlVal = document.getElementById("videoUrlInput").value.trim();
+      if (urlVal) parsed.videoUrl = urlVal;
+
+      const list = getSavedLessons();
+      const titleIt = (parsed.title && parsed.title.italian) || "Untitled Story";
+      const existingIdx = list.findIndex(x => (x.title && x.title.italian) === titleIt);
+      if (existingIdx >= 0) {
+        list[existingIdx] = parsed;
+      } else {
+        list.unshift(parsed);
+      }
+      setSavedLessons(list);
+      refreshSavedDropdown(titleIt);
+      document.getElementById("jsonTextInput").value = JSON.stringify(parsed, null, 2);
+      flashStatus("✓ Saved to browser library!");
+    } catch (err) {
+      alert("Could not save — check JSON format: " + err.message);
+    }
+  });
+
+  document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+    try {
+      const raw = document.getElementById("jsonTextInput").value.trim();
+      const parsed = raw ? JSON.parse(raw) : { ...SAMPLE_EPISODE };
+      const urlVal = document.getElementById("videoUrlInput").value.trim();
+      if (urlVal) parsed.videoUrl = urlVal;
+
+      const slug = ((parsed.title && parsed.title.italian) || "tprs-episode")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${slug}.json`;
+      a.click();
+    } catch (err) {
+      alert("Invalid JSON format: " + err.message);
+    }
+  });
+
+  document.getElementById("loadSavedBtn").addEventListener("click", () => {
+    const idx = Number(document.getElementById("savedStoriesSelect").value || 0);
+    const list = getSavedLessons();
+    if (list[idx]) {
+      loadEpisodeObject(list[idx]);
+      flashStatus("✓ Loaded saved story!");
+    }
+  });
+
+  document.getElementById("deleteSavedBtn").addEventListener("click", () => {
+    const idx = Number(document.getElementById("savedStoriesSelect").value || 0);
+    const list = getSavedLessons();
+    if (!list[idx]) return;
+    if (confirm(`Delete "${(list[idx].title && list[idx].title.italian) || "this story"}" from saved lessons?`)) {
+      list.splice(idx, 1);
+      setSavedLessons(list);
+      if (list.length) loadEpisodeObject(list[0]);
+    }
+  });
+
   document.getElementById("clearLinkBtn").addEventListener("click", () => {
     document.getElementById("videoUrlInput").value = "";
     document.getElementById("localVideoInput").value = "";
+    document.getElementById("jsonTextInput").value = "";
     document.getElementById("videoContainer").innerHTML =
-      "Ready for your next video link or local MP4 file!";
+      "Ready for your next video link and JSON!";
   });
 
-  document.getElementById("jsonTextInput").value = JSON.stringify(SAMPLE_EPISODE, null, 2);
-  renderEpisode(SAMPLE_EPISODE);
+  // Initialize saved library on page load
+  refreshSavedDropdown();
+  const initialList = getSavedLessons();
+  loadEpisodeObject(initialList[0]);
 </script>
 </body>
 </html>
