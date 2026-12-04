@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TPRS Lab — Track C: Personal Video for Asking Stories</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .track-badge {
+      background: #2563eb;
+      color: #fff;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.05rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .input-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #334155;
+    }
+    input[type="text"], input[type="file"], textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.05rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    /* Workspace Layout */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+    .video-box {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 9 / 16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      text-align: center;
+      padding: 1rem;
+    }
+    .video-box iframe, .video-box video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+    }
+    .structures-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .chip {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .seg-list {
+      display: grid;
+      gap: 0.45rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .seg-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .seg-item:hover {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+    }
+    .time-pill {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .seg-it { font-weight: 600; color: #0f172a; }
+    .seg-sub { font-size: 0.82rem; color: var(--muted); }
+
+    /* Classroom Drills */
+    .circling-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: #fcfcfd;
+    }
+    .q-type {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      margin-bottom: 0.4rem;
+    }
+    .q-text { font-weight: 600; margin: 0.25rem 0 0.6rem; }
+    .answer-box {
+      display: none;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .answer-box.open { display: block; }
+    .detail-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.65rem 0;
+    }
+    .detail-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+    .detail-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .detail-result {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #134e4a;
+    }
+    .pqa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+    .starter {
+      margin-top: 0.4rem;
+      font-size: 0.88rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🇮🇹 TPRS Lab</h1>
+  <span class="track-badge">Track C: Personal Video for Asking Stories</span>
+</header>
+
+<main class="container">
+  <!-- 1. Add Input (输入语料) -->
+  <section class="card">
+    <h2>1. Add Input (输入语料) — Video Link + Episode JSON</h2>
+    <div class="input-grid">
+      <div>
+        <label for="videoUrlInput">Video Link (YouTube / Shorts URL)</label>
+        <input type="text" id="videoUrlInput" placeholder="Paste link each time, e.g. https://youtu.be/... or https://youtube.com/shorts/..." />
+        <label for="localVideoInput" style="margin-top:0.75rem;">Or Pick Local MP4 (Zero Upload)</label>
+        <input type="file" id="localVideoInput" accept="video/mp4,video/*" />
+      </div>
+      <div>
+        <label for="jsonFileInput">Upload Episode JSON (<code>tprs_lab_episode.json</code>)</label>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" />
+        <label for="jsonTextInput" style="margin-top:0.75rem;">Or Paste Episode JSON Directly</label>
+        <textarea id="jsonTextInput" placeholder="Paste tprs-lab-episode/v1 JSON here..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="loadLessonBtn">Load Video &amp; Asking Story</button>
+      <button class="btn-secondary" id="clearLinkBtn">Clear Video Link for Next Video</button>
+    </div>
+  </section>
+
+  <!-- 2. Video + Synced Subtitles -->
+  <section class="card">
+    <h2 id="episodeTitle">2. Video &amp; Synced Story Transcript</h2>
+    <div class="structures-bar" id="structuresBar"></div>
+    <div class="studio-grid">
+      <div class="video-box" id="videoContainer">
+        Paste a YouTube link or choose a local MP4 above and click <strong>Load Video &amp; Asking Story</strong>.
+      </div>
+      <div>
+        <p style="margin-top:0; font-size:0.85rem; color:var(--muted);">
+          Click any sentence below to jump the video to that exact timestamp:
+        </p>
+        <div class="seg-list" id="segmentList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Circling Questions -->
+  <section class="card">
+    <h2>3. Circling Questions (循环问答)</h2>
+    <div class="circling-grid" id="circlingGrid"></div>
+  </section>
+
+  <!-- 4. Adding Details -->
+  <section class="card">
+    <h2>4. Adding Details (扩句练习)</h2>
+    <p id="addingPrompt" style="font-weight:600; margin-top:0;"></p>
+    <div class="detail-options" id="addingOptions"></div>
+    <div class="detail-result" id="addingResult">Select an option above to expand the story sentence.</div>
+  </section>
+
+  <!-- 5. PQA -->
+  <section class="card">
+    <h2>5. PQA — Personalized Questions &amp; Answers (个性化提问)</h2>
+    <div id="pqaList"></div>
+  </section>
+</main>
+
+<script>
+  const SAMPLE_EPISODE = {
+    "schema": "tprs-lab-episode/v1",
+    "title": { "italian": "Storia TPRS: Il Picchio Lanuginoso", "english": "Downy Woodpecker Micro-Story", "chinese": "绒啄木鸟微故事" },
+    "targetStructures": [
+      { "italian": "sta mangiando", "english": "is eating", "chinese": "正在吃" },
+      { "italian": "tutto solo", "english": "all alone", "chinese": "独自一人" },
+      { "italian": "molto contento", "english": "very happy", "chinese": "非常开心" },
+      { "italian": "fa colazione", "english": "has breakfast", "chinese": "吃早餐" }
+    ],
+    "introSubtitles": [
+      { "startSec": 0.5, "startTimecode": "00:00:00,500", "italian": "Ciao! Io sono Jen." },
+      { "startSec": 3.6, "startTimecode": "00:00:03,600", "italian": "Benvenuti nel nostro laboratorio di italiano!" },
+      { "startSec": 7.6, "startTimecode": "00:00:07,600", "italian": "Oggi raccontiamo una storia in TPRS italiano." },
+      { "startSec": 11.6, "startTimecode": "00:00:11,600", "italian": "Buon divertimento!" }
+    ],
+    "segments": [
+      { "startSec": 15, "startTimecode": "00:00:15,000", "italian": "È un uccello.", "english": "It's a bird.", "chinese": "这是一只鸟。" },
+      { "startSec": 17.349, "startTimecode": "00:00:17,349", "italian": "È un picchio.", "english": "It's a woodpecker.", "chinese": "这是一只啄木鸟。" },
+      { "startSec": 19.229, "startTimecode": "00:00:19,229", "italian": "È un picchio lanuginoso.", "english": "It's a downy woodpecker.", "chinese": "这是一只绒啄木鸟。" },
+      { "startSec": 22.142, "startTimecode": "00:00:22,142", "italian": "Sta mangiando.", "english": "It is eating.", "chinese": "它正在吃东西。" },
+      { "startSec": 24.243, "startTimecode": "00:00:24,243", "italian": "Sta mangiando tutto solo.", "english": "It is eating all alone.", "chinese": "它正在独自一人吃东西。" },
+      { "startSec": 27.517, "startTimecode": "00:00:27,517", "italian": "È molto contento.", "english": "It is very happy.", "chinese": "它非常开心。" },
+      { "startSec": 29.851, "startTimecode": "00:00:29,851", "italian": "Fa colazione.", "english": "It has breakfast.", "chinese": "它在吃早餐。" },
+      { "startSec": 31.831, "startTimecode": "00:00:31,831", "italian": "Buona mattina anche a te!", "english": "Good morning to you too!", "chinese": "也祝你早安！" }
+    ],
+    "circling": [
+      { "type": "Sì", "q_it": "È un picchio lanuginoso?", "a_it": "Sì, è un picchio lanuginoso.", "zh": "这是一只绒啄木鸟吗？是的，它是一只绒啄木鸟。" },
+      { "type": "O / O", "q_it": "Il picchio sta mangiando o sta dormendo?", "a_it": "Il picchio sta mangiando.", "zh": "啄木鸟正在吃东西还是正在睡觉？它正在吃东西。" },
+      { "type": "No", "q_it": "Il picchio sta mangiando con molti amici?", "a_it": "No, sta mangiando tutto solo.", "zh": "啄木鸟正在和很多朋友一起吃东西吗？不，它正在独自一人吃东西。" },
+      { "type": "Wh- (Che cosa?)", "q_it": "Che cosa fa il picchio la mattina?", "a_it": "Fa colazione.", "zh": "啄木鸟早上做什么？它吃早餐。" },
+      { "type": "Wh- (Chi?)", "q_it": "Chi è molto contento?", "a_it": "Il picchio lanuginoso è molto contento.", "zh": "谁非常开心？绒啄木鸟非常开心。" }
+    ],
+    "adding_details": {
+      "prompt_it": "Che cosa mangia il picchio per colazione?",
+      "options": [
+        { "label_it": "dei piccoli semi", "result_it": "Il picchio lanuginoso fa colazione con dei piccoli semi tutto solo." },
+        { "label_it": "una mela fresca", "result_it": "Il picchio è molto contento perché sta mangiando una mela fresca." },
+        { "label_it": "una pizza gigante con il caffè", "result_it": "Il picchio lanuginoso fa colazione e mangia una pizza gigante con il caffè!" }
+      ]
+    },
+    "pqa": [
+      { "q_it": "A che ora fai colazione di solito e che cosa mangi?", "starter_it": "Di solito faccio colazione alle ... e mangio..." },
+      { "q_it": "Preferisci mangiare tutto solo o con la tua famiglia e i tuoi amici?", "starter_it": "Io preferisco mangiare... perché..." }
+    ]
+  };
+
+  let currentYouTubeId = null;
+
+  function extractYouTubeId(url) {
+    if (!url) return null;
+    const patterns = [
+      /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+      /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+    ];
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function renderVideo(startSec = 0) {
+    const container = document.getElementById("videoContainer");
+    const urlVal = document.getElementById("videoUrlInput").value.trim();
+    const localFile = document.getElementById("localVideoInput").files[0];
+
+    if (localFile) {
+      let vid = container.querySelector("video");
+      if (!vid) {
+        const objUrl = URL.createObjectURL(localFile);
+        container.innerHTML = `<video controls playsinline src="${objUrl}"></video>`;
+        vid = container.querySelector("video");
+      }
+      vid.currentTime = startSec;
+      vid.play().catch(() => {});
+      return;
+    }
+
+    const ytId = extractYouTubeId(urlVal);
+    if (ytId) {
+      currentYouTubeId = ytId;
+      const t = Math.floor(startSec);
+      const autoplay = startSec > 0 ? 1 : 0;
+      container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?start=${t}&autoplay=${autoplay}&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      return;
+    }
+
+    container.innerHTML = `Paste a valid YouTube link or select a local MP4 file above.`;
+  }
+
+  function renderEpisode(data) {
+    const title = data.title || {};
+    document.getElementById("episodeTitle").textContent =
+      `2. ${title.italian || "Storia TPRS"} — ${title.chinese || ""}`;
+
+    // Target Structures
+    const sBar = document.getElementById("structuresBar");
+    sBar.innerHTML = (data.targetStructures || []).map(s =>
+      `<span class="chip"><strong>${s.italian}</strong> · ${s.english} (${s.chinese})</span>`
+    ).join("");
+
+    // Combined Subtitles (Intro + Story Segments)
+    const allLines = [
+      ...(data.introSubtitles || []).map(x => ({ ...x, tag: "Intro" })),
+      ...(data.segments || []).map(x => ({ ...x, tag: "Story" }))
+    ];
+    const segList = document.getElementById("segmentList");
+    segList.innerHTML = allLines.map(line => `
+      <div class="seg-item" onclick="renderVideo(${Number(line.startSec || 0)})">
+        <span class="time-pill">${(line.startTimecode || "00:00:00").slice(3, 8)}</span>
+        <div>
+          <div class="seg-it">${line.italian}</div>
+          ${(line.english || line.chinese) ? `<div class="seg-sub">${line.english || ""} ${line.chinese ? "· " + line.chinese : ""}</div>` : ""}
+        </div>
+      </div>
+    `).join("");
+
+    // Circling
+    const cGrid = document.getElementById("circlingGrid");
+    cGrid.innerHTML = (data.circling || []).map((c, idx) => `
+      <div class="q-card">
+        <span class="q-type">${c.type}</span>
+        <div class="q-text">${c.q_it}</div>
+        <button class="btn-secondary" style="padding:0.35rem 0.7rem; font-size:0.8rem;"
+          onclick="document.getElementById('ans-${idx}').classList.toggle('open')">
+          Show / Hide Answer
+        </button>
+        <div class="answer-box" id="ans-${idx}">
+          <div><strong>IT:</strong> ${c.a_it}</div>
+          <div style="color:var(--muted); margin-top:0.2rem;">${c.zh || ""}</div>
+        </div>
+      </div>
+    `).join("");
+
+    // Adding Details
+    const ad = data.adding_details || {};
+    document.getElementById("addingPrompt").textContent = ad.prompt_it || "";
+    const optBox = document.getElementById("addingOptions");
+    const resBox = document.getElementById("addingResult");
+    resBox.textContent = "Click an option above to build the expanded sentence.";
+    optBox.innerHTML = (ad.options || []).map((opt, idx) => `
+      <button class="detail-btn" id="detail-btn-${idx}">${opt.label_it}</button>
+    `).join("");
+    (ad.options || []).forEach((opt, idx) => {
+      document.getElementById(`detail-btn-${idx}`).addEventListener("click", () => {
+        document.querySelectorAll(".detail-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById(`detail-btn-${idx}`).classList.add("active");
+        resBox.textContent = opt.result_it;
+      });
+    });
+
+    // PQA
+    const pqaBox = document.getElementById("pqaList");
+    pqaBox.innerHTML = (data.pqa || []).map(p => `
+      <div class="pqa-item">
+        <div style="font-weight:600;">${p.q_it}</div>
+        <div class="starter"><strong>Starter:</strong> ${p.starter_it}</div>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      document.getElementById("jsonTextInput").value = ev.target.result;
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("loadLessonBtn").addEventListener("click", () => {
+    try {
+      const raw = document.getElementById("jsonTextInput").value.trim();
+      const parsed = raw ? JSON.parse(raw) : SAMPLE_EPISODE;
+      renderEpisode(parsed);
+      renderVideo(0);
+    } catch (err) {
+      alert("Invalid JSON format: " + err.message);
+    }
+  });
+
+  document.getElementById("clearLinkBtn").addEventListener("click", () => {
+    document.getElementById("videoUrlInput").value = "";
+    document.getElementById("localVideoInput").value = "";
+    document.getElementById("videoContainer").innerHTML =
+      "Ready for your next video link or local MP4 file!";
+  });
+
+  // Preload sample JSON on first open
+  document.getElementById("jsonTextInput").value = JSON.stringify(SAMPLE_EPISODE, null, 2);
+  renderEpisode(SAMPLE_EPISODE);
+</script>
+</body>
+</html>
