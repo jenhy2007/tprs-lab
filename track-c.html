@@ -285,8 +285,8 @@
       </div>
     </div>
     <div class="btn-row">
-      <button class="btn-primary" id="loadLessonBtn">Load Video &amp; Asking Story</button>
-      <button class="btn-secondary" id="clearLinkBtn">Clear Video Link for Next Video</button>
+      <button type="button" class="btn-primary" id="loadLessonBtn">Load Video &amp; Asking Story</button>
+      <button type="button" class="btn-secondary" id="clearLinkBtn">Clear Video Link for Next Video</button>
     </div>
   </section>
 
@@ -375,27 +375,24 @@
     ]
   };
 
-  let currentYouTubeId = null;
-
-  function extractYouTubeId(url) {
-    if (!url) return null;
-    const patterns = [
-      /youtu\.be\/([a-zA-Z0-9_-]{11})/,
-      /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
-      /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
-      /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
-    ];
-    for (const p of patterns) {
-      const m = url.match(p);
-      if (m) return m[1];
+  function extractYouTubeId(rawUrl) {
+    if (!rawUrl) return null;
+    try {
+      const cleaned = rawUrl.trim();
+      const match = cleaned.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (match && match[1]) return match[1];
+      const u = new URL(cleaned);
+      return u.searchParams.get("v");
+    } catch (e) {
+      return null;
     }
-    return null;
   }
 
   function renderVideo(startSec = 0) {
     const container = document.getElementById("videoContainer");
     const urlVal = document.getElementById("videoUrlInput").value.trim();
-    const localFile = document.getElementById("localVideoInput").files[0];
+    const localInput = document.getElementById("localVideoInput");
+    const localFile = localInput && localInput.files ? localInput.files[0] : null;
 
     if (localFile) {
       let vid = container.querySelector("video");
@@ -411,14 +408,14 @@
 
     const ytId = extractYouTubeId(urlVal);
     if (ytId) {
-      currentYouTubeId = ytId;
       const t = Math.floor(startSec);
       const autoplay = startSec > 0 ? 1 : 0;
-      container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?start=${t}&autoplay=${autoplay}&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      const embedUrl = `https://www.youtube.com/embed/${ytId}?start=${t}&autoplay=${autoplay}&playsinline=1&rel=0`;
+      container.innerHTML = `<iframe src="${embedUrl}" title="TPRS Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
       return;
     }
 
-    container.innerHTML = `Paste a valid YouTube link or select a local MP4 file above.`;
+    container.innerHTML = `<div style="color:#fca5a5;">Could not recognize this link:<br><code>${urlVal || "(empty)"}</code><br><br>Please paste a full YouTube or Shorts URL, or select a local MP4 file.</div>`;
   }
 
   function renderEpisode(data) {
@@ -426,20 +423,18 @@
     document.getElementById("episodeTitle").textContent =
       `2. ${title.italian || "Storia TPRS"} — ${title.chinese || ""}`;
 
-    // Target Structures
     const sBar = document.getElementById("structuresBar");
     sBar.innerHTML = (data.targetStructures || []).map(s =>
       `<span class="chip"><strong>${s.italian}</strong> · ${s.english} (${s.chinese})</span>`
     ).join("");
 
-    // Combined Subtitles (Intro + Story Segments)
     const allLines = [
       ...(data.introSubtitles || []).map(x => ({ ...x, tag: "Intro" })),
       ...(data.segments || []).map(x => ({ ...x, tag: "Story" }))
     ];
     const segList = document.getElementById("segmentList");
     segList.innerHTML = allLines.map(line => `
-      <div class="seg-item" onclick="renderVideo(${Number(line.startSec || 0)})">
+      <div class="seg-item" data-sec="${Number(line.startSec || 0)}">
         <span class="time-pill">${(line.startTimecode || "00:00:00").slice(3, 8)}</span>
         <div>
           <div class="seg-it">${line.italian}</div>
@@ -448,14 +443,18 @@
       </div>
     `).join("");
 
-    // Circling
+    segList.querySelectorAll(".seg-item").forEach(item => {
+      item.addEventListener("click", () => {
+        renderVideo(Number(item.dataset.sec || 0));
+      });
+    });
+
     const cGrid = document.getElementById("circlingGrid");
     cGrid.innerHTML = (data.circling || []).map((c, idx) => `
       <div class="q-card">
         <span class="q-type">${c.type}</span>
         <div class="q-text">${c.q_it}</div>
-        <button class="btn-secondary" style="padding:0.35rem 0.7rem; font-size:0.8rem;"
-          onclick="document.getElementById('ans-${idx}').classList.toggle('open')">
+        <button type="button" class="btn-secondary toggle-ans-btn" data-target="ans-${idx}" style="padding:0.35rem 0.7rem; font-size:0.8rem;">
           Show / Hide Answer
         </button>
         <div class="answer-box" id="ans-${idx}">
@@ -465,14 +464,19 @@
       </div>
     `).join("");
 
-    // Adding Details
+    cGrid.querySelectorAll(".toggle-ans-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.target).classList.toggle("open");
+      });
+    });
+
     const ad = data.adding_details || {};
     document.getElementById("addingPrompt").textContent = ad.prompt_it || "";
     const optBox = document.getElementById("addingOptions");
     const resBox = document.getElementById("addingResult");
     resBox.textContent = "Click an option above to build the expanded sentence.";
     optBox.innerHTML = (ad.options || []).map((opt, idx) => `
-      <button class="detail-btn" id="detail-btn-${idx}">${opt.label_it}</button>
+      <button type="button" class="detail-btn" id="detail-btn-${idx}">${opt.label_it}</button>
     `).join("");
     (ad.options || []).forEach((opt, idx) => {
       document.getElementById(`detail-btn-${idx}`).addEventListener("click", () => {
@@ -482,7 +486,6 @@
       });
     });
 
-    // PQA
     const pqaBox = document.getElementById("pqaList");
     pqaBox.innerHTML = (data.pqa || []).map(p => `
       <div class="pqa-item">
@@ -520,7 +523,6 @@
       "Ready for your next video link or local MP4 file!";
   });
 
-  // Preload sample JSON on first open
   document.getElementById("jsonTextInput").value = JSON.stringify(SAMPLE_EPISODE, null, 2);
   renderEpisode(SAMPLE_EPISODE);
 </script>
