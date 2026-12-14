@@ -373,6 +373,8 @@
 
 <script>
   const STORAGE_KEY = "tprs_lab_track_c_lessons_v1";
+  let currentLocalVideoUrl = null;
+  let currentLocalVideoFile = null;
 
   const SAMPLE_EPISODE = {
     "schema": "tprs-lab-episode/v1",
@@ -477,9 +479,11 @@
 
     if (localFile) {
       let vid = container.querySelector("video");
-      if (!vid) {
-        const objUrl = URL.createObjectURL(localFile);
-        container.innerHTML = `<video controls playsinline src="${objUrl}"></video>`;
+      if (!vid || currentLocalVideoFile !== localFile) {
+        if (currentLocalVideoUrl) URL.revokeObjectURL(currentLocalVideoUrl);
+        currentLocalVideoFile = localFile;
+        currentLocalVideoUrl = URL.createObjectURL(localFile);
+        container.innerHTML = `<video controls playsinline src="${currentLocalVideoUrl}"></video>`;
         vid = container.querySelector("video");
       }
       vid.currentTime = startSec;
@@ -577,7 +581,8 @@
   }
 
   function loadEpisodeObject(ep) {
-    if (ep.videoUrl) {
+    const hasLocalFile = document.getElementById("localVideoInput")?.files?.length > 0;
+    if (ep.videoUrl && !hasLocalFile) {
       document.getElementById("videoUrlInput").value = ep.videoUrl;
     }
     document.getElementById("jsonTextInput").value = JSON.stringify(ep, null, 2);
@@ -585,14 +590,37 @@
     renderVideo(0);
   }
 
+  // Immediately load & replace the story when Upload Episode JSON file is chosen
   document.getElementById("jsonFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      document.getElementById("jsonTextInput").value = ev.target.result;
+      const text = ev.target.result;
+      document.getElementById("jsonTextInput").value = text;
+      try {
+        const parsed = JSON.parse(text);
+        const hasLocalFile = document.getElementById("localVideoInput")?.files?.length > 0;
+        if (!hasLocalFile && parsed.videoUrl) {
+          document.getElementById("videoUrlInput").value = parsed.videoUrl;
+        } else if (!hasLocalFile && !parsed.videoUrl) {
+          document.getElementById("videoUrlInput").value = "";
+        }
+        renderEpisode(parsed);
+        renderVideo(0);
+        flashStatus(`✓ Loaded "${parsed.title?.italian || file.name}"!`);
+      } catch (err) {
+        alert("Invalid JSON format in uploaded file: " + err.message);
+      }
+      e.target.value = "";
     };
     reader.readAsText(file);
+  });
+
+  // Automatically preview newly picked local MP4 right away
+  document.getElementById("localVideoInput").addEventListener("change", () => {
+    document.getElementById("videoUrlInput").value = "";
+    renderVideo(0);
   });
 
   document.getElementById("loadLessonBtn").addEventListener("click", () => {
@@ -601,6 +629,7 @@
       const parsed = raw ? JSON.parse(raw) : SAMPLE_EPISODE;
       renderEpisode(parsed);
       renderVideo(0);
+      flashStatus(`✓ Loaded "${parsed.title?.italian || "Episode"}"!`);
     } catch (err) {
       alert("Invalid JSON format: " + err.message);
     }
@@ -653,6 +682,8 @@
     const idx = Number(document.getElementById("savedStoriesSelect").value || 0);
     const list = getSavedLessons();
     if (list[idx]) {
+      document.getElementById("localVideoInput").value = "";
+      currentLocalVideoFile = null;
       loadEpisodeObject(list[idx]);
       flashStatus("✓ Loaded saved story!");
     }
@@ -672,7 +703,13 @@
   document.getElementById("clearLinkBtn").addEventListener("click", () => {
     document.getElementById("videoUrlInput").value = "";
     document.getElementById("localVideoInput").value = "";
+    document.getElementById("jsonFileInput").value = "";
     document.getElementById("jsonTextInput").value = "";
+    currentLocalVideoFile = null;
+    if (currentLocalVideoUrl) {
+      URL.revokeObjectURL(currentLocalVideoUrl);
+      currentLocalVideoUrl = null;
+    }
     document.getElementById("videoContainer").innerHTML =
       "Ready for your next video link and JSON!";
   });
